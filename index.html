@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Couple Quest | カップルクエスト</title>
+<meta name="claude:search" content="Couple Quest（カップルクエスト）は、スマホ1台で2人で遊ぶドット絵RPG風のカップル向けミニゲーム集です。好きなところを言う、答えを予想する、A/Bを一致させる、見つめ合う、同時に同じ言葉を言うなど20個のクエストをクリアしてラブラブ度を上げます。夜空・山・ダンジョンの背景とピクセル枠のUI。相性診断ゲーム、二人用パーティゲームとも呼べます。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
+<style>
+:root{--gold:#f2b84b;--ink:#050a1c;--pink:#e8559f;--cream:#f7e7c0;--yellow:#ffe36b}
+*{box-sizing:border-box}
+html,body{margin:0;background:#02040c}
+body{font-family:'DotGothic16','Hiragino Kaku Gothic ProN','Yu Gothic',Meiryo,sans-serif;color:var(--cream);-webkit-tap-highlight-color:transparent}
+#app{position:relative;max-width:460px;min-height:100vh;min-height:100dvh;margin:0 auto;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:max(18px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));transition:background .4s}
+#screen{position:relative;z-index:2;display:flex;flex-direction:column;gap:16px;animation:fadein .35s}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#app[data-bg=night]{background:radial-gradient(1.5px 1.5px at 12% 8%,#fff,transparent),radial-gradient(1.5px 1.5px at 30% 18%,#fff,transparent),radial-gradient(2px 2px at 55% 6%,#fff,transparent),radial-gradient(1.5px 1.5px at 72% 22%,#fff,transparent),radial-gradient(2px 2px at 88% 12%,#fff,transparent),radial-gradient(1.5px 1.5px at 20% 34%,#cde,transparent),radial-gradient(1.5px 1.5px at 80% 40%,#cde,transparent),linear-gradient(#08102a 0%,#122a5c 50%,#0e2a2c 62%,#143a22 100%)}
+#app[data-bg=night]::before{content:'';position:absolute;top:34px;right:30px;width:42px;height:42px;border-radius:50%;box-shadow:-11px 4px 0 0 #e8ebf5;z-index:1}
+#app[data-bg=day]{background:linear-gradient(#2f7fd8 0%,#79bdf3 36%,#2c7a3a 37%,#1b5a2a 100%)}
+#app[data-bg=day]::before{content:'';position:absolute;left:0;right:0;top:24%;height:13%;background:#2a6e3a;clip-path:polygon(0 100%,12% 25%,26% 100%,42% 45%,58% 100%,80% 5%,100% 100%);z-index:1}
+#app[data-bg=day]::after{content:'';position:absolute;top:7%;left:12%;width:64px;height:18px;background:#f7efd2;box-shadow:24px -14px 0 #f7efd2,52px 0 0 #f7efd2,190px 30px 0 #f7efd2,214px 16px 0 #f7efd2,244px 30px 0 #f7efd2;z-index:1}
+#app[data-bg=dungeon]{background:repeating-linear-gradient(0deg,transparent 0 22px,rgba(0,0,0,.45) 22px 24px),repeating-linear-gradient(90deg,transparent 0 46px,rgba(0,0,0,.35) 46px 48px),#2b2142}
+.torch{display:none;position:absolute;bottom:90px;width:12px;height:22px;background:#ffb52e;border-radius:50% 50% 30% 30%;box-shadow:0 0 22px 8px rgba(255,150,40,.55);z-index:1;animation:flick .5s infinite alternate}
+#app[data-bg=dungeon] .torch{display:block}
+.torch.l{left:14px}.torch.r{right:14px}
+@keyframes flick{from{transform:scaleY(.85);opacity:.8}to{transform:scaleY(1.1);opacity:1}}
+.win{background:var(--ink);border:4px solid var(--gold);box-shadow:0 0 0 3px #050a1c,0 0 0 5px #7a5a1e,inset 0 0 0 3px #050a1c,inset 0 0 0 4px #4a3a18;padding:18px 16px}
+.win.pk{border-color:var(--pink);box-shadow:0 0 0 3px #050a1c,0 0 0 5px #7a2a56}
+.c{text-align:center}
+h1,h2,h3,p{margin:0}
+h1{font-size:34px;color:var(--cream);text-shadow:3px 3px 0 #a0764a;letter-spacing:1px}
+h2{font-size:26px;color:var(--yellow);text-shadow:2px 2px 0 #b04a1a;line-height:1.3}
+.big-new{font-size:44px;color:#fff6dc;text-shadow:3px 3px 0 #000;line-height:1.1;margin-bottom:18px}
+.yel{color:var(--yellow);text-shadow:2px 2px 0 #b04a1a;font-size:25px;line-height:1.5}
+.small{font-size:14px;opacity:.85}
+.warn{color:var(--yellow)}
+.logo{display:flex;justify-content:center;align-items:center;gap:14px}
+.sw{font-size:34px;filter:drop-shadow(2px 2px 0 #000)}.sw.flip{transform:scaleX(-1)}
+.badge{display:inline-block;background:var(--pink);color:#fff;border:3px solid #ff9ccc;padding:4px 18px;font-size:22px;letter-spacing:3px;text-shadow:2px 2px 0 #7a2a56}
+.heart-bubble{background:#f3c9de;border:6px solid var(--pink);border-radius:46% 46% 50% 50%/40% 40% 60% 60%;padding:30px 22px;color:var(--pink);font-size:25px;line-height:1.5;text-align:center;margin:10px 0}
+.btn{font:inherit;font-size:19px;color:#fff;background:var(--pink);border:3px solid #ffd0e6;padding:13px 18px;width:100%;cursor:pointer;box-shadow:0 5px 0 #8a2760;text-shadow:1px 1px 0 #7a2a56;transition:transform .05s,box-shadow .05s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #8a2760}
+.btn.big{font-size:22px;padding:16px}
+.btn.gold{background:#d99a22;border-color:#ffe29a;box-shadow:0 5px 0 #86580b;text-shadow:1px 1px 0 #5a3a00}
+.btn.gold:active{box-shadow:0 1px 0 #86580b}
+.btn.ghost{background:transparent;border-color:#8b7aa8;box-shadow:none;color:#cbbfe0;font-size:15px;padding:9px;text-shadow:none}
+.btn[disabled]{opacity:.4;pointer-events:none}
+input{font:inherit;font-size:17px;width:100%;background:#0d1530;color:var(--cream);border:3px solid #6b5a8e;padding:11px;margin-top:6px;border-radius:0;outline:none}
+input:focus{border-color:var(--gold)}
+label{display:block;margin-top:10px;font-size:15px}
+.msg{min-height:22px;color:#ff8a8a;font-size:15px;margin:8px 0}
+.meter .ml{display:flex;justify-content:space-between;font-size:16px;margin-bottom:6px}
+.bar{height:20px;background:#1a1030;border:3px solid var(--gold);padding:2px}
+.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--pink) 0 8px,#ff8fc4 8px 10px);transition:width 1.2s steps(14)}
+.sec{font-size:17px;color:var(--yellow);margin:8px 0 -6px}
+.qcard{display:block;width:100%;text-align:left;font:inherit;color:var(--cream);cursor:pointer;padding:12px 14px}
+.qcard .tag{font-size:12px;color:var(--pink)}
+.qcard .tt{font-size:17px;margin:3px 0;line-height:1.4}
+.qcard .st{font-size:13px;display:flex;justify-content:space-between;gap:8px}
+.qcard.done{border-color:#7fd67f}
+.done-mark{color:#8ff08f}
+.timer{font-size:56px;color:var(--yellow);text-shadow:3px 3px 0 #b04a1a;margin:6px 0}
+.timer.hurry{color:#ff6b6b;animation:blink .5s infinite alternate}
+.cd{font-size:120px;color:var(--yellow);text-shadow:4px 4px 0 #b04a1a;line-height:1.1}
+@keyframes blink{to{opacity:.45}}
+.slots{list-style:none;margin:0 0 6px;padding:0;display:flex;flex-direction:column;gap:8px}
+.slots li{border:3px dashed #5b4a7e;padding:10px;font-size:17px;min-height:46px;opacity:.7}
+.slots li.on{border:3px solid var(--pink);opacity:1;background:#2a0f28}
+.slots li.on::before{content:'♥ ';color:var(--pink)}
+.qb{margin-bottom:14px;padding-bottom:12px;border-bottom:3px dashed #5b4a7e}
+.qb:last-child{border-bottom:0;margin-bottom:0}
+.ql{font-size:17px;line-height:1.6;text-align:center}
+.hintbtn{font:inherit;font-size:14px;background:none;color:var(--yellow);border:2px solid var(--yellow);padding:4px 10px;margin-top:8px;cursor:pointer}
+.hint{margin-top:8px;font-size:15px;color:var(--yellow);text-align:center}
+.pickrow{display:flex;gap:10px;margin-top:10px}
+.pick{flex:1;font:inherit;font-size:17px;color:var(--cream);background:#0d1530;border:3px solid #6b5a8e;padding:14px 6px;cursor:pointer;line-height:1.4}
+.pick.sel,.num.sel{background:var(--pink);border-color:#ffd0e6;color:#fff}
+.numgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px}
+.num{font:inherit;font-size:18px;padding:10px 0;background:#0d1530;color:var(--cream);border:3px solid #6b5a8e;cursor:pointer}
+.anch{display:flex;justify-content:space-between;font-size:12px;opacity:.75;margin-top:6px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;font-size:16px;text-align:center}
+.cmp div{border:2px solid #5b4a7e;padding:8px 4px;word-break:break-all}
+.cmp small{display:block;font-size:12px;opacity:.7;margin-bottom:4px}
+.jrow{display:flex;gap:10px;margin-top:10px}
+.jb{flex:1;font:inherit;font-size:17px;padding:10px;border:3px solid #6b5a8e;background:#0d1530;color:var(--cream);cursor:pointer}
+.jb.y.sel{background:#2f8f4a;border-color:#9bf0b2}
+.jb.n.sel{background:#8f2f3f;border-color:#f09bab}
+.mk{font-size:22px;margin-top:6px}
+.res-big{font-size:30px;color:var(--yellow);text-shadow:2px 2px 0 #b04a1a;line-height:1.4}
+.res-score{font-size:48px;margin:6px 0}
+.pass-ico{font-size:64px;margin:10px 0}
+.card{border:4px double var(--pink);background:#1a0c2a;padding:26px 14px;font-size:22px;line-height:1.6;text-align:center;margin:8px 0}
+ul.items{list-style:none;padding:0;margin:12px 0;text-align:left}
+ul.items li{padding:6px 0;border-bottom:2px dashed #5b4a7e}
+ul.items li::before{content:'♥ ';color:var(--pink)}
+.rules p{margin-top:10px;line-height:1.6}
+#mute{position:fixed;top:max(8px,env(safe-area-inset-top));left:8px;z-index:9;font-size:20px;background:rgba(0,0,0,.5);color:#fff;border:2px solid var(--gold);padding:2px 8px;cursor:pointer}
+.fx{position:fixed;bottom:-30px;color:var(--pink);z-index:20;pointer-events:none;animation:rise 2.2s ease-out forwards}
+@keyframes rise{to{transform:translateY(-105vh) rotate(25deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<button id="mute" data-act="mute" aria-label="サウンド切り替え">🔊</button>
+<div id="app" data-bg="night">
+  <div class="torch l"></div><div class="torch r"></div>
+  <main id="screen"></main>
+</div>
+<script>
+(function(){
+'use strict';
+var app=document.getElementById('app'),scr=document.getElementById('screen');
+var S={a:'あなた',b:'恋人',love:{},plays:{},seen:{}};
+var timer=null,ac=null,muted=false,cur=null;
+var KEY='couplequest_save_v1',PER=30;
+
+function $(id){return document.getElementById(id)}
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function stopTimer(){if(timer){clearInterval(timer);timer=null}}
+function show(html,bg,keep){var y=window.scrollY;stopTimer();app.setAttribute('data-bg',bg||'night');scr.innerHTML=html;window.scrollTo(0,keep?y:0)}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function choose(id,pool,k,n){var seen=S.seen[id]||[],idx=pool.map(function(_,i){return i}),res;
+ if(n===0){res=idx.slice(0,k);seen=[]}
+ else{var fresh=shuffle(idx.filter(function(i){return seen.indexOf(i)<0}));res=fresh.slice(0,k);
+  if(res.length<k){var old=shuffle(idx.filter(function(i){return res.indexOf(i)<0}));res=res.concat(old.slice(0,k-res.length));seen=[]}}
+ S.seen[id]=seen.concat(res);return res.map(function(i){return pool[i]})}
+function fmt(s){s=Math.max(0,s);return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)}
+function stars(n){return '⭐'.repeat(n)}
+function plain(t){return t.replace(/<br>/g,'')}
+function nplay(id){var n=S.plays[id]||0;S.plays[id]=n+1;return n}
+function tagOf(c){return 'Quest#'+('0'+c.id).slice(-2)}
+function pct(){var t=0;QS.forEach(function(q){t+=S.love[q.id]||0});return Math.min(100,Math.round(t/(QS.length*PER)*100))}
+function cleared(){return QS.filter(function(q){return S.love[q.id]!=null}).length}
+function setLove(id,pts){var old=pct();S.love[id]=Math.max(S.love[id]||0,pts);save();return old}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({a:S.a,b:S.b,love:S.love}))}catch(e){}}
+function load(){try{var d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){S.a=d.a||S.a;S.b=d.b||S.b;S.love=d.love||{}}}catch(e){}}
+
+function beep(f,d,t){if(muted)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.type=t||'square';o.frequency.value=f||660;g.gain.value=.05;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+(d||.08));o.stop(ac.currentTime+(d||.08))}catch(e){}}
+function fanfare(){[523,659,784,1047].forEach(function(f,i){setTimeout(function(){beep(f,.16)},i*120)})}
+function hearts(n){n=n||16;for(var i=0;i<n;i++){var e=document.createElement('span');e.className='fx';e.textContent=['♥','♡','★'][i%3];e.style.left=Math.random()*100+'%';e.style.animationDelay=(Math.random()*.7)+'s';e.style.fontSize=(16+Math.random()*22)+'px';document.body.appendChild(e);(function(x){setTimeout(function(){x.remove()},3000)})(e)}}
+
+function pixelHeart(sz){var m=['.XX.XX.','XXXXXXX','XXXXXXX','.XXXXX.','..XXX..','...X...'],r='';m.forEach(function(row,y){for(var x=0;x<row.length;x++){if(row[x]==='X')r+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="#e8559f"/>'}});r+='<rect x="1" y="1" width="1" height="1" fill="#f9b7d8"/>';return '<svg viewBox="0 0 7 6" width="'+(7*sz)+'" height="'+(6*sz)+'" shape-rendering="crispEdges">'+r+'</svg>'}
+function meter(from){var p=pct();setTimeout(function(){var b=document.getElementById('mbar');if(b)b.style.width=p+'%'},60);return '<div class="win pk meter"><div class="ml"><span>♥ ラブラブ度</span><b>'+p+'%</b></div><div class="bar"><i id="mbar" style="width:'+(from==null?p:from)+'%"></i></div></div>'}
+function passScreen(name,note,act){show('<div class="win c"><div class="pass-ico">📱</div><h2>'+esc(name)+'に<br>スマホを渡してね</h2><p class="small" style="margin-top:14px;line-height:1.7">'+note+'</p></div><button class="btn big" data-act="'+act+'">'+esc(name)+'です!</button>','dungeon')}
+
+/* ================= quest data ================= */
+var BAN1=['やさしい','やさしさ','優しい','優しさ','かわいい','可愛い','可愛','かわいさ','かっこいい','かっこよ','かっこ良','格好いい','格好良'];
+var AB0=[
+ {q:'1日だけ休みなら?',a:'家でゴロゴロ',b:'外に出かける'},
+ {q:'恋人から突然<br>「今から会える?」',a:'会いに行く',b:'今日は無理'},
+ {q:'100万円もらえるなら?',a:'2人で使う',b:'貯金する'},
+ {q:'旅行するなら?',a:'のんびり温泉',b:'アクティブ観光'},
+ {q:'ご飯は?',a:'外食',b:'おうちで自炊'},
+ {q:'連絡頻度は?',a:'こまめに',b:'ゆるく'},
+ {q:'サプライズは?',a:'されたい',b:'したい'},
+ {q:'ケンカしたら?',a:'すぐ仲直り',b:'時間を置く'}
+];
+var QS=[
+{id:1,t:'list',stars:1,title:'相手の好きなところを<br>3つ言え!',time:'制限時間3分(1人ずつ)',rules:['優しい、可愛い、かっこいいは禁止','具体的に伝えよ'],limit:180,n:3,ban:BAN1,minLen:6,ph:'{to}の好きなところ(具体的に)',bg:'day'},
+{id:2,t:'predict',stars:2,title:'恋人の答えを<br>予想せよ',time:'3問勝負',rules:['予想する側が答えを書く','もう片方が本当の答えを書く','ヒントもアリだ!'],n:3,ph:'相手の答えを予想',pool:[
+ {q:'今からコンビニに行くなら<br>相手が選ぶのは?',h:'いつも買ってるものを思い出して'},
+ {q:'明日、急に1日休みになったら?',h:'休みの日の過ごし方を思い出して'},
+ {q:'100万円当たったら<br>相手が最初にすることは?',h:'一番欲しがっているものは?'},
+ {q:'相手が今いちばん欲しいものは?',h:'最近よく見ているものは?'},
+ {q:'相手がストレス解消にすることは?',h:'疲れた日の帰り道を想像して'},
+ {q:'相手が朝いちばんにすることは?',h:'目覚めてから5分以内の行動'},
+ {q:'デートで相手が行きたい場所は?',h:'前に「行きたい」と言ってた場所'}]},
+{id:3,t:'ab',stars:2,title:'どっちが正解?<br>答えを一致させろ',time:'3問勝負',rules:['相手に見えないようにA/Bを選ぶ','せーので答え合わせ!'],n:3,pool:AB0},
+{id:4,t:'action',stars:1,title:'30秒間<br>見つめ合え!',time:'30秒',rules:['向かい合って目を見つめる','先に笑ったら負け'],sec:30,instr:'目をそらさず見つめ合え!<br>笑ったら負け!',stopLabel:'笑っちゃった!',opts:[['2人とも耐えた!',30],['同時に爆笑(息ぴったり)',20],['どっちかが笑った',15]]},
+{id:5,t:'list',stars:1,title:'「ありがとう」を<br>具体的に3つ',time:'制限時間3分(1人ずつ)',rules:['してもらって嬉しかったことを言う','「いつも」「全部」は禁止','いつ・どこでを入れよう'],limit:180,n:3,ban:['いつも','全部','ぜんぶ','色々','いろいろ','とにかく'],minLen:8,ph:'{to}にしてもらって嬉しかったこと',bg:'day'},
+{id:6,t:'action',stars:1,title:'ハグで<br>ラブチャージ!',time:'20秒',rules:['20秒間ぎゅーっとハグ','今日いちばん良かったことを耳元で'],sec:20,instr:'ぎゅーっと20秒ハグ!<br>今日いちばん良かったことを<br>耳元でささやこう',stopLabel:'もう終わる',opts:[['充電完了!',30],['もうちょっと足りない…',20]]},
+{id:7,t:'cards',stars:2,title:'思い出トーク<br>カードを引け!',time:'カード3枚',rules:['カードの質問に2人とも答える','聞く側は最後までうなずく'],n:3,rule:'2人とも答えよう!',pool:['初めて会った日の<br>第一印象は?','初デートで<br>覚えていることは?','付き合う前、<br>相手のどこが気になった?','今までで一番笑った<br>思い出は?','一緒に行ってよかった場所は?','「好き」と思った<br>瞬間はいつ?','最近うれしかったことは?']},
+{id:8,t:'predict',stars:2,title:'好みを<br>予想せよ!(食べ物編)',time:'3問勝負',rules:['予想する側が答えを書く','もう片方が本当の答えを書く'],n:3,ph:'相手の答えを予想',pool:[
+ {q:'相手の好きな<br>ラーメンの味は?',h:'外食で一番多く選ぶのは?'},
+ {q:'相手がよく食べるお菓子は?',h:'家の棚を思い浮かべて'},
+ {q:'相手の好きな飲み物<br>ベスト1は?',h:'自販機でつい押すのは?'},
+ {q:'相手が苦手な食べ物は?',h:'残したことのあるもの'},
+ {q:'相手が最後の晩餐で<br>食べたいものは?',h:'子どもの頃から好きなもの'},
+ {q:'相手が朝ごはんに<br>選ぶなら?',h:'ホテルのビュッフェで取るもの'}]},
+{id:9,t:'ab',stars:2,title:'どっちが正解?<br>デート編',time:'3問勝負',rules:['相手に見えないようにA/Bを選ぶ','せーので答え合わせ!'],n:3,pool:[
+ {q:'デートの行き先は?',a:'映画館',b:'遊園地'},
+ {q:'おうちデート or お出かけ?',a:'おうちでまったり',b:'お出かけ'},
+ {q:'待ち合わせは?',a:'現地集合',b:'一緒に出発'},
+ {q:'写真は?',a:'撮りまくる',b:'思い出は心に'},
+ {q:'旅行の計画は?',a:'分刻みで計画',b:'ノープラン'},
+ {q:'デートのご飯は?',a:'おしゃれカフェ',b:'ガッツリ定食'}]},
+{id:10,t:'action',stars:2,title:'手をつないで<br>3分間',time:'3分',rules:['3分間手をはなさない','今日いちばん笑った話をする'],sec:180,instr:'手をつないだまま3分間<br>今日いちばん笑ったことを<br>話そう',stopLabel:'終了!',opts:[['最後まで手をつなげた!',30],['途中ではなれた…',15]]},
+{id:11,t:'list',stars:2,title:'2人の思い出を<br>3つ語れ!',time:'制限時間3分(1人ずつ)',rules:['「楽しかった」は禁止','場所や出来事をくわしく'],limit:180,n:3,ban:['楽しかった','たのしかった','楽しい','たのしい','よかった'],minLen:8,ph:'{to}との思い出(場所・出来事)',bg:'day'},
+{id:12,t:'action',stars:2,title:'90秒で<br>ベスト2ショット!',time:'90秒',rules:['変顔でもキメ顔でもOK','ベストな1枚を選ぶ'],sec:90,instr:'90秒以内に<br>2人で最高の1枚を撮れ!',stopLabel:'撮れた!',opts:[['最高の1枚が撮れた!',30],['時間ギリギリ…でも撮れた',20],['撮れなかった…',10]]},
+{id:13,t:'sync',stars:3,title:'せーの!<br>同じ言葉を言え!',time:'3ラウンド',rules:['お題に合う言葉を1つ考える','カウントダウン後に同時に言う','一致したら成功!'],n:3,pool:['色','動物','果物','食べ物','数字(1〜10)','季節','乗り物','花','都道府県']},
+{id:14,t:'score',stars:3,title:'相手の○○度を<br>0〜10で当てろ',time:'3問勝負',rules:['予想する側が相手の点数を予想','答える側は自分の点数を選ぶ','ぴったりなら満点!'],n:3,pool:[
+ {q:'辛い物の得意度',lo:'0=ムリ',hi:'10=激辛OK'},
+ {q:'方向音痴度',lo:'0=迷わない',hi:'10=迷子の王'},
+ {q:'朝の強さ',lo:'0=起きれない',hi:'10=超早起き'},
+ {q:'寂しがり屋度',lo:'0=ひとり平気',hi:'10=ずっと一緒'},
+ {q:'きれい好き度',lo:'0=散らかし魔',hi:'10=超几帳面'},
+ {q:'おしゃべり度',lo:'0=無口',hi:'10=話し続ける'},
+ {q:'マイペース度',lo:'0=周りに合わせる',hi:'10=我が道を行く'}]},
+{id:15,t:'predict',stars:3,title:'もしも○○なら?<br>予想せよ!',time:'3問勝負',rules:['相手の答えを予想して書く','ひらめきが大事!'],n:3,ph:'相手の答えを予想',pool:[
+ {q:'3億円当たったら<br>相手がまずすることは?',h:'一番欲しがっているものは?'},
+ {q:'1日だけ透明人間になったら<br>相手がすることは?',h:'ちょっといたずら好き?'},
+ {q:'過去に戻れるなら<br>相手が戻りたい時期は?',h:'昔の話でよく出てくる時期'},
+ {q:'もし動物になるなら<br>相手は何?',h:'性格と動物を重ねてみて'},
+ {q:'超能力を1つ得るなら<br>相手が選ぶのは?',h:'日常で一番ほしい力は?'},
+ {q:'相手が1年間<br>仕事を休めたらやることは?',h:'夢の話を思い出して'}]},
+{id:16,t:'ab',stars:3,title:'どっちが正解?<br>もしも編',time:'3問勝負',rules:['相手に見えないようにA/Bを選ぶ','せーので答え合わせ!'],n:3,pool:[
+ {q:'もし1つ叶うなら?',a:'過去に戻る',b:'未来を見る'},
+ {q:'どっちの能力?',a:'空を飛べる',b:'透明になれる'},
+ {q:'ずっと食べるなら?',a:'ラーメン',b:'カレー'},
+ {q:'お金をもらうなら?',a:'今すぐ1億円',b:'10年後に10億円'},
+ {q:'ペットを飼うなら?',a:'犬',b:'猫'},
+ {q:'生まれ変わっても?',a:'また出会いたい',b:'違う人生もアリ'},
+ {q:'無人島に持っていくなら?',a:'食料',b:'スマホ'}]},
+{id:17,t:'cards',stars:3,title:'本音のカード<br>ちょっと深く話そう',time:'カード3枚',rules:['カードの質問に正直に答える','否定せず、まず最後まで聞く'],n:3,rule:'本音で答えよう。聞く側は否定しない!',pool:['相手に言えてない<br>感謝は?','最近ちょっと<br>寂しかったことは?','5年後、どんな2人でいたい?','2人でやってみたいことは?','相手といて一番<br>安心する瞬間は?','自分の弱さを<br>1つ教えて','相手にもっとしてほしいことは?']},
+{id:18,t:'list',stars:4,title:'まだ伝えてない<br>好きなところを言え!',time:'制限時間2分(1人ずつ)',rules:['今まで言ったことがないところ','「全部」「いつも」「優しい」などは禁止','具体的さがカギ!'],limit:120,n:3,ban:BAN1.concat(['全部','ぜんぶ','いつも','すべて','いい人']),minLen:8,ph:'{to}に まだ言ってない好きなところ',bg:'day'},
+{id:19,t:'sync',stars:4,title:'せーの!<br>心を合わせろ(上級)',time:'5ラウンド',rules:['お題が細かいぞ','カウントダウン後に同時に言う','3つ以上で合格!'],n:5,pool:['好きな果物','寿司ネタ','コンビニおにぎりの具','ファミレスで頼むメニュー','カレーのトッピング','動物園で見たい動物','好きなお菓子','朝ごはんの定番','ジュースの味','ラーメンの味','好きなコンビニ','好きな鍋']},
+{id:20,t:'predict',stars:5,boss:true,title:'ラスボス<br>本音をぶつけろ!',time:'5問勝負',rules:['5問すべて予想','本音で書いてぶつかれ!','全問一致でラスボス撃破'],n:5,ph:'相手の本音を予想',pool:[
+ {q:'相手が今いちばん<br>気にしていることは?',h:'最近ため息をついた時のことを思い出して'},
+ {q:'相手が2人で<br>叶えたい夢は?',h:'未来の話をした時のことを思い出して'},
+ {q:'相手が私に一番<br>感謝していることは?',h:'「ありがとう」と言われた場面'},
+ {q:'相手が思う2人の<br>一番の思い出は?',h:'写真フォルダを思い浮かべて'},
+ {q:'相手が私の好きなところで<br>一番だと思うのは?',h:'言われて嬉しかったことは?'},
+ {q:'相手が今いちばん<br>頑張っていることは?',h:'最近よく話していることは?'},
+ {q:'相手が私と行きたい<br>旅行先は?',h:'旅行の話をした時のことを思い出して'},
+ {q:'相手が私にもっと<br>言ってほしい言葉は?',h:'嬉しそうにしていた瞬間は?'},
+ {q:'相手が将来いちばん<br>楽しみにしていることは?',h:'未来の話をした時のことを思い出して'}]}
+];
+function byId(id){for(var i=0;i<QS.length;i++)if(QS[i].id===id)return QS[i]}
+
+/* ================= common screens ================= */
+function intro(id){var c=byId(id);show('<div class="win c"><span class="badge">'+(c.boss?'BOSS':'MISSION')+'</span><p class="small" style="margin-top:14px">'+tagOf(c)+'</p><div class="heart-bubble">'+c.title+'</div></div>'+
+ '<div class="win"><p class="yel">難しさ'+stars(c.stars)+'</p><p style="margin:12px 0;border-top:3px dashed #5b4a7e;padding-top:12px;font-size:20px">'+c.time+'</p><p style="border-top:3px dashed #5b4a7e;padding-top:12px">報酬　<b style="color:var(--yellow)">ラブラブ度 最大+'+PER+'pt</b></p></div>'+
+ '<div class="win c rules"><p class="warn" style="font-size:26px">⚠</p><p class="yel" style="font-size:21px">ルール</p>'+c.rules.map(function(r){return '<p>'+r+'</p>'}).join('')+'</div>'+
+ '<button class="btn big" data-act="go" data-id="'+id+'">⚔ 挑戦する</button><button class="btn ghost" data-act="hub">もどる</button>',c.bg||'day')}
+function title(){var has=cleared()>0;show('<div class="logo">'+pixelHeart(10)+'</div><div class="win c"><h1>Couple Quest</h1><p class="small" style="margin-top:8px">2人で遊ぶ ラブラブ度アップRPG<br>全'+QS.length+'クエスト</p></div>'+
+ '<div class="win"><p class="c">2人の名前を入れてね</p><label>1人目<input id="na" maxlength="8" placeholder="あなた" value="'+(S.a==='あなた'?'':esc(S.a))+'"></label><label>2人目<input id="nb" maxlength="8" placeholder="恋人" value="'+(S.b==='恋人'?'':esc(S.b))+'"></label></div>'+
+ '<button class="btn big" data-act="start">▶ '+(has?'つづきから':'ゲームスタート')+'</button>'+(has?'<button class="btn ghost" data-act="reset">最初からやり直す</button>':'')+'<p class="small c">スマホ1台を2人で回して遊ぼう</p>','night')}
+function newQuest(){show('<div class="win c" style="padding:34px 16px"><p class="big-new">New Quest!</p><p class="yel">ラブラブ度を高めよ</p></div><button class="btn big" data-act="hub">冒険に出る ▶</button>','night')}
+function card(c){var d=S.love[c.id]!=null;return '<button class="win qcard'+(d?' done':'')+'" data-act="intro" data-id="'+c.id+'"><div class="tag">'+tagOf(c)+(c.boss?' ★BOSS':'')+'</div><div class="tt">'+plain(c.title)+'</div><div class="st"><span>'+c.time+'</span><span class="'+(d?'done-mark':'')+'">'+(d?'✔ +'+S.love[c.id]+'pt':'未クリア')+'</span></div></button>'}
+function hub(){var n=cleared(),all=n===QS.length,html=meter()+'<p class="c small">クリア '+n+' / '+QS.length+'</p><button class="btn gold" data-act="random">🎲 おまかせクエスト</button>';
+ for(var s=1;s<=5;s++){var l=QS.filter(function(q){return q.stars===s});if(l.length)html+='<p class="sec">難しさ '+stars(s)+'</p>'+l.map(card).join('')}
+ if(n>0)html+='<button class="btn '+(all?'gold big':'')+'" data-act="ending">'+(all?'🏆 エンディングへ':'今の結果を見る')+'</button>';
+ show(html,'night')}
+function resultScreen(o){var c=cur.c;show('<div class="win c"><p class="small">'+tagOf(c)+'</p>'+(o.head?'<p class="res-big" style="margin-top:8px">'+o.head+'</p>':'')+(o.score?'<p class="res-score">'+o.score+'</p>':'')+(o.body||'')+'<p class="yel" style="margin-top:14px">ラブラブ度 +'+o.pts+'pt</p></div>'+meter(o.old)+'<button class="btn" data-act="retry">🔁 もう一度(お題を変えて)</button><button class="btn gold" data-act="hub">クエスト選択へ</button>','night');
+ if(o.good){hearts(20);fanfare()}else beep(520,.2)}
+function finish(id,pts,o){o.pts=pts;o.old=setLove(id,pts);resultScreen(o)}
+function ratioMsg(r,perfect,good,some,zero){return r>=1?perfect:r>=.6?good:r>0?some:zero}
+function readIn(){return Array.prototype.map.call(document.querySelectorAll('.in2'),function(e){return e.value.trim()})}
+
+/* ================= list ================= */
+function norm(s){return s.toLowerCase().replace(/\s+/g,'').replace(/[ァ-ヶ]/g,function(ch){return String.fromCharCode(ch.charCodeAt(0)-0x60)})}
+function listStart(){cur.turn=0;cur.items=[];cur.left=cur.c.limit;cur.res=[];listPlay()}
+function listPlay(){var c=cur.c,from=cur.turn===0?S.a:S.b,to=cur.turn===0?S.b:S.a;
+ show('<div class="win c"><p class="small">'+esc(from)+' ➜ '+esc(to)+'</p><div class="timer" id="tm">'+fmt(cur.left)+'</div><p class="small warn">⚠ '+(c.ban.length?'禁止ワードに注意!':'')+'</p></div>'+
+ '<div class="win"><p class="small c" style="margin-bottom:8px">'+esc(c.ph.replace('{to}',to))+' × '+c.n+'</p><ul class="slots" id="slots">'+Array(c.n+1).join('<li>？？？</li>')+'</ul><input id="lin" placeholder="'+esc(c.ph.replace('{to}',to))+'" maxlength="40" autocomplete="off"><div class="msg" id="msg">声に出して伝えながら入力してね</div><button class="btn" data-act="ladd">♥ 伝える!</button></div><button class="btn ghost" data-act="lskip">あきらめる</button>','dungeon');
+ timer=setInterval(function(){cur.left--;var el=$('tm');if(el){el.textContent=fmt(cur.left);if(cur.left<=30)el.className='timer hurry'}if(cur.left<=0)listEnd(false)},1000)}
+function listAdd(){var c=cur.c,inp=$('lin');if(!inp)return;var v=inp.value.trim(),msg=$('msg');if(!v){msg.textContent='入力してね';return}
+ var n=norm(v),hit=null;c.ban.forEach(function(w){if(!hit&&n.indexOf(norm(w))>=0)hit=w});
+ if(hit){msg.textContent='「'+hit+'」は禁止ワード! 具体的に伝えよ!';beep(180,.25,'sawtooth');return}
+ if(n.length<c.minLen){msg.textContent='もっと具体的に! ('+c.minLen+'文字以上)';beep(220,.2,'sawtooth');return}
+ if(cur.items.some(function(x){return norm(x)===n})){msg.textContent='同じ答えはダメ!別のものを!';return}
+ cur.items.push(v);inp.value='';beep(880,.1);msg.textContent='ナイス!その調子!';hearts(4);
+ var lis=document.querySelectorAll('#slots li');cur.items.forEach(function(t,i){lis[i].className='on';lis[i].textContent=t});
+ if(cur.items.length>=c.n)setTimeout(function(){listEnd(true)},500);else inp.focus()}
+function listEnd(ok){stopTimer();cur.res[cur.turn]=ok;var last=cur.turn===1,to=cur.turn===0?S.b:S.a;
+ show('<div class="win c"><h2>'+(ok?'ミッションクリア!':'時間切れ…')+'</h2>'+(cur.items.length?'<ul class="items">'+cur.items.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul>':'')+'<p>'+(ok?esc(to)+'に伝わったかな?':'でも気持ちは伝わったはず')+'</p></div><button class="btn big" data-act="'+(last?'lfin':'lnext')+'">'+(last?'結果を見る ▶':'次は'+esc(S.b)+'の番 ▶')+'</button>','dungeon');
+ if(ok){hearts(12);fanfare()}else beep(200,.4,'sawtooth')}
+function listFin(){var n=cur.res.filter(Boolean).length;finish(cur.c.id,n*15,{head:n===2?'二人ともクリア!':n===1?'あと一歩!':'また挑戦しよう!',score:n+' / 2',body:'<p>'+(n===2?'ちゃんと伝わったね':'もう一度チャレンジしてみよう')+'</p>',good:n===2})}
+
+/* ================= predict ================= */
+function prStart(){var c=cur.c,n=nplay(c.id);cur.P=cur.flip?S.b:S.a;cur.R=cur.flip?S.a:S.b;cur.qs=choose(c.id,c.pool,c.n,n);cur.j=[];for(var i=0;i<c.n;i++)cur.j.push(null);prPred()}
+function prInputs(hint,ph){return cur.qs.map(function(x,i){return '<div class="qb"><div class="ql">Q'+(i+1)+'<br>'+x.q+'</div><input class="in2" placeholder="'+esc(ph)+'" maxlength="30" autocomplete="off">'+(hint?'<div class="c"><button class="hintbtn" data-act="hint" data-i="'+i+'">💡 ヒント</button></div><div class="hint" id="h'+i+'" hidden>'+x.h+'</div>':'')+'</div>'}).join('')}
+function prPred(){show('<div class="win c"><p class="small">予想する人</p><h2>'+esc(cur.P)+'</h2><p class="small" style="margin-top:6px">'+esc(cur.R)+'の答えを予想して書こう<br>('+esc(cur.R)+'には見せないでね)</p></div><div class="win">'+prInputs(true,cur.c.ph)+'<div class="msg" id="msg"></div></div><button class="btn big" data-act="prpredok">予想完了 ▶</button>','dungeon')}
+function prPredOk(){var v=readIn();if(v.some(function(x){return !x})){$('msg').textContent='ぜんぶ書いてね';return}cur.pred=v;passScreen(cur.R,'次は'+esc(cur.R)+'の番。<br>'+esc(cur.P)+'には画面を見せずに<br>本当の答えを書いてね','prans')}
+function prAns(){show('<div class="win c"><p class="small">答える人</p><h2>'+esc(cur.R)+'</h2><p class="small" style="margin-top:6px">あなたの本当の答えを書いてね</p></div><div class="win">'+prInputs(false,'本当の答え')+'<div class="msg" id="msg"></div></div><button class="btn big" data-act="pransok">回答完了 ▶</button>','dungeon')}
+function prAnsOk(){var v=readIn();if(v.some(function(x){return !x})){$('msg').textContent='ぜんぶ書いてね';return}cur.ans=v;show('<div class="win c"><div class="pass-ico">👀</div><h2>答え合わせ!</h2><p class="small" style="margin-top:12px;line-height:1.7">2人で画面を見てね<br>予想と答えが一致したか<br>一緒に判定しよう</p></div><button class="btn big" data-act="prjudge">答え合わせ ▶</button>','night')}
+function prJudge(keep){var all=cur.j.every(function(x){return x!==null});
+ show('<div class="win">'+cur.qs.map(function(x,i){var j=cur.j[i];return '<div class="qb"><div class="ql">Q'+(i+1)+'<br>'+x.q+'</div><div class="cmp"><div><small>'+esc(cur.P)+'の予想</small>'+esc(cur.pred[i])+'</div><div><small>'+esc(cur.R)+'の答え</small>'+esc(cur.ans[i])+'</div></div><div class="jrow"><button class="jb y'+(j===true?' sel':'')+'" data-act="j" data-i="'+i+'" data-v="1">⭕ 一致!</button><button class="jb n'+(j===false?' sel':'')+'" data-act="j" data-i="'+i+'" data-v="0">❌ ちがう</button></div></div>'}).join('')+'</div><button class="btn big" '+(all?'':'disabled')+' data-act="prfin">結果を見る ▶</button>','night',keep)}
+function prFin(){var c=cur.c,k=cur.j.filter(Boolean).length,r=k/c.n;
+ var m=ratioMsg(r,c.boss?['👑 ラスボス撃破!','2人の絆は本物だ!']:['🏆 PERFECT CLEAR','完全にシンクロ!さすが2人!'],['かなり分かってる','さすが!ほぼ通じ合ってる'],['まだまだこれから','これからもっと知っていこう'],['……大丈夫??','0問ならこれからいっぱい話そう!']);
+ finish(c.id,Math.round(PER*k/c.n),{head:m[0],score:k+' / '+c.n,body:'<p>'+m[1]+'</p>',good:r>=1})}
+
+/* ================= ab ================= */
+function abStart(){var c=cur.c,n=nplay(c.id);cur.P=cur.flip?S.b:S.a;cur.R=cur.flip?S.a:S.b;cur.qs=choose(c.id,c.pool,c.n,n);cur.c1=[];cur.c2=[];for(var i=0;i<c.n;i++){cur.c1.push(null);cur.c2.push(null)}cur.who=1;abPick()}
+function abPick(keep){var who=cur.who,name=who===1?cur.P:cur.R,ch=who===1?cur.c1:cur.c2,all=ch.every(function(x){return x!==null});
+ show('<div class="win c"><p class="small">いま選ぶ人</p><h2>'+esc(name)+'</h2><p class="small" style="margin-top:6px">相手に見えないように<br>あなた自身の答えをタップ!</p></div><div class="win">'+cur.qs.map(function(x,i){return '<div class="qb"><div class="ql">Q'+(i+1)+'<br>'+x.q+'</div><div class="pickrow"><button class="pick'+(ch[i]==='a'?' sel':'')+'" data-act="abp" data-i="'+i+'" data-v="a">A<br>'+x.a+'</button><button class="pick'+(ch[i]==='b'?' sel':'')+'" data-act="abp" data-i="'+i+'" data-v="b">B<br>'+x.b+'</button></div></div>'}).join('')+'</div><button class="btn big" '+(all?'':'disabled')+' data-act="abok">決定 ▶</button>','dungeon',keep)}
+function abReveal(){var n=0;
+ var rows=cur.qs.map(function(x,i){var m=cur.c1[i]===cur.c2[i];if(m)n++;return '<div class="qb"><div class="ql">Q'+(i+1)+'<br>'+x.q+'</div><div class="cmp"><div><small>'+esc(cur.P)+'</small>'+cur.c1[i].toUpperCase()+'：'+x[cur.c1[i]]+'</div><div><small>'+esc(cur.R)+'</small>'+cur.c2[i].toUpperCase()+'：'+x[cur.c2[i]]+'</div></div><div class="c mk">'+(m?'⭕ 一致!':'❌ ちがう')+'</div></div>'}).join('');
+ cur.hit=n;show('<div class="win c"><h2>せーの!</h2><p class="small">答え合わせ</p></div><div class="win">'+rows+'</div><button class="btn big" data-act="abfin">結果を見る ▶</button>','night');if(n===cur.c.n)hearts(10)}
+function abFin(){var c=cur.c,k=cur.hit,r=k/c.n;var m=ratioMsg(r,['相性最高!','2人の価値観ぴったり!'],['これからベストに!','あと少しで相性ばっちり'],['コミュニケーションとってけ','ちがいを知るのも楽しいよ'],['24時間一緒に過ごそう','まずはたっぷり話してみよう']);
+ finish(c.id,Math.round(PER*k/c.n),{head:m[0],score:k+' / '+c.n,body:'<p>'+m[1]+'</p>',good:r>=1})}
+
+/* ================= action ================= */
+function acIntro(){var c=cur.c;show('<div class="win c"><p class="small">'+tagOf(c)+'</p><div class="heart-bubble" style="font-size:22px">'+c.instr+'</div><p class="small">制限時間 '+fmt(c.sec)+'</p></div><button class="btn big" data-act="account">準備OK!スタート ▶</button>','dungeon')}
+function acCount(){var k=3;show('<div class="win c"><p class="small">いくよ…</p><div class="cd" id="cd">3</div></div>','dungeon');beep(500,.12);timer=setInterval(function(){k--;var el=$('cd');if(k>0){if(el)el.textContent=k;beep(500,.12)}else{stopTimer();beep(900,.3);acRun()}},1000)}
+function acRun(){var c=cur.c;cur.left=c.sec;show('<div class="win c"><p class="small">'+tagOf(c)+'</p><div class="timer" id="tm">'+fmt(cur.left)+'</div><p style="font-size:20px;line-height:1.6;margin-top:8px">'+c.instr+'</p></div><button class="btn" data-act="acend">'+esc(c.stopLabel)+'</button>','dungeon');
+ timer=setInterval(function(){cur.left--;var el=$('tm');if(el){el.textContent=fmt(cur.left);if(cur.left<=5)el.className='timer hurry'}if(cur.left<=0){acEnd()}},1000)}
+function acEnd(){stopTimer();beep(700,.3);show('<div class="win c"><h2>終了!</h2><p style="margin-top:10px">結果はどうだった?</p></div>'+cur.c.opts.map(function(o,i){return '<button class="btn" data-act="acres" data-i="'+i+'">'+o[0]+'</button>'}).join(''),'dungeon')}
+function acRes(i){var o=cur.c.opts[i];finish(cur.c.id,o[1],{head:o[1]>=PER?'ミッションクリア!':'おしい!',score:'+'+o[1]+'pt',body:'<p>'+esc(o[0])+'</p>',good:o[1]>=PER})}
+
+/* ================= cards ================= */
+function cdStart(){var c=cur.c,n=nplay(c.id);cur.deck=choose(c.id,c.pool,c.n,n);cur.i=0;cur.first=cur.flip?S.b:S.a;cur.second=cur.flip?S.a:S.b;cdShow()}
+function cdShow(){var c=cur.c,f=cur.i%2===0?cur.first:cur.second,s=cur.i%2===0?cur.second:cur.first;
+ show('<div class="win c"><p class="small">カード '+(cur.i+1)+' / '+c.n+'</p><div class="card">'+cur.deck[cur.i]+'</div><p class="small" style="line-height:1.7">先に答える人: <b style="color:var(--yellow)">'+esc(f)+'</b> → 次に <b style="color:var(--yellow)">'+esc(s)+'</b><br>'+c.rule+'</p></div><button class="btn big" data-act="cdnext">'+(cur.i+1>=c.n?'話した!結果へ ▶':'話した!次のカード ▶')+'</button><button class="btn ghost" data-act="cdswap">別のカードにする</button>','dungeon')}
+function cdNext(){cur.i++;beep(880,.1);if(cur.i>=cur.c.n){finish(cur.c.id,PER,{head:'トーク完了!',score:'+'+PER+'pt',body:'<p>話すほど、2人の距離は近づくね</p>',good:true})}else cdShow()}
+function cdSwap(){var c=cur.c,used=cur.deck.slice(0,cur.i+1),rest=c.pool.filter(function(x){return used.indexOf(x)<0});if(rest.length){cur.deck[cur.i]=rest[Math.floor(Math.random()*rest.length)]}cdShow()}
+
+/* ================= sync ================= */
+function syStart(){var c=cur.c,n=nplay(c.id);cur.themes=choose(c.id,c.pool,c.n,n);cur.i=0;cur.hit=0;syRound()}
+function syRound(){var c=cur.c;show('<div class="win c"><p class="small">ラウンド '+(cur.i+1)+' / '+c.n+'</p><p class="small" style="margin-top:10px">お題</p><div class="card" style="font-size:26px">'+cur.themes[cur.i]+'</div><div id="sybox"><p class="small" style="margin-bottom:12px">言葉を1つ決めたら…</p><button class="btn big" data-act="sygo">せーのカウントダウン!</button></div><div id="syj" hidden><div class="jrow"><button class="jb y" data-act="syj" data-v="1">⭕ 一致!</button><button class="jb n" data-act="syj" data-v="0">❌ ちがう</button></div></div></div>','night')}
+function syGo(){var k=3,b=$('sybox');b.innerHTML='<div class="cd" id="cd">3</div>';beep(500,.12);timer=setInterval(function(){k--;var el=$('cd');if(k>0){if(el)el.textContent=k;beep(500,.12)}else{stopTimer();beep(900,.3);if(el){el.style.fontSize='56px';el.textContent='せーの!!'}$('syj').hidden=false}},1000)}
+function syJudge(v){if(v)cur.hit++;cur.i++;if(cur.i>=cur.c.n)syFin();else syRound()}
+function syFin(){var c=cur.c,k=cur.hit,r=k/c.n;var m=ratioMsg(r,['以心伝心!','心がひとつになってる!'],['息ぴったり!','かなりシンクロしてる'],['まだまだ修行中','お互いの頭の中をもっと知ろう'],['ぜんぶバラバラ!','それはそれで面白い2人']);
+ finish(c.id,Math.round(PER*k/c.n),{head:m[0],score:k+' / '+c.n,body:'<p>'+m[1]+'</p>',good:r>=.8})}
+
+/* ================= score ================= */
+function numGrid(i,sel){var h='<div class="numgrid">';for(var v=0;v<=10;v++)h+='<button class="num'+(sel===v?' sel':'')+'" data-act="num" data-i="'+i+'" data-v="'+v+'">'+v+'</button>';return h+'</div>'}
+function scStart(){var c=cur.c,n=nplay(c.id);cur.P=cur.flip?S.b:S.a;cur.R=cur.flip?S.a:S.b;cur.qs=choose(c.id,c.pool,c.n,n);cur.pv=[];cur.rv=[];for(var i=0;i<c.n;i++){cur.pv.push(null);cur.rv.push(null)}cur.stage=1;scPick()}
+function scPick(keep){var st=cur.stage,arr=st===1?cur.pv:cur.rv,all=arr.every(function(x){return x!==null}),name=st===1?cur.P:cur.R;
+ show('<div class="win c"><p class="small">'+(st===1?'予想する人':'答える人')+'</p><h2>'+esc(name)+'</h2><p class="small" style="margin-top:6px;line-height:1.7">'+(st===1?esc(cur.R)+'の点数を予想して選ぼう<br>('+esc(cur.R)+'には見せないでね)':'あなた自身の点数を正直に選ぼう')+'</p></div><div class="win">'+cur.qs.map(function(x,i){return '<div class="qb"><div class="ql">Q'+(i+1)+'　'+(st===1?esc(cur.R)+'の':'あなたの')+'<br>'+x.q+'</div>'+numGrid(i,arr[i])+'<div class="anch"><span>'+x.lo+'</span><span>'+x.hi+'</span></div></div>'}).join('')+'</div><button class="btn big" '+(all?'':'disabled')+' data-act="scok">決定 ▶</button>','dungeon',keep)}
+function scPts(d){return d===0?10:d===1?7:d===2?4:0}
+function scReveal(){var tot=0;var rows=cur.qs.map(function(x,i){var d=Math.abs(cur.pv[i]-cur.rv[i]),p=scPts(d);tot+=p;return '<div class="qb"><div class="ql">Q'+(i+1)+'<br>'+x.q+'</div><div class="cmp"><div><small>'+esc(cur.P)+'の予想</small>'+cur.pv[i]+'</div><div><small>'+esc(cur.R)+'の答え</small>'+cur.rv[i]+'</div></div><div class="c mk">'+(d===0?'⭕ ぴったり!':'差 '+d)+'　+'+p+'pt</div></div>'}).join('');
+ cur.tot=tot;show('<div class="win c"><h2>答え合わせ!</h2></div><div class="win">'+rows+'</div><button class="btn big" data-act="scfin">結果を見る ▶</button>','night')}
+function scFin(){var t=cur.tot,m=t>=PER*0.9?['シンクロ率ほぼ100%!','相手のこと、よく見てるね']:t>=PER*0.6?['かなり分かってる','あと少しで完璧']:t>=PER*0.25?['まだまだこれから','観察力をもっと磨こう']:['……大丈夫??','もっと話して知っていこう'];
+ finish(cur.c.id,t,{head:m[0],score:t+' / '+PER,body:'<p>'+m[1]+'</p>',good:t>=PER*0.9})}
+
+/* ================= ending ================= */
+function ending(){var p=pct(),n=cleared(),rank=p>=80?'ベストカップル':p>=50?'ラブラブカップル':p>=20?'なかよしパーティ':'冒険はこれから';
+ var txt='Couple Questでラブラブ度'+p+'%!「'+rank+'」('+n+'/'+QS.length+'クエストクリア) #カップルクエスト';
+ show('<div class="win c"><p class="small">'+esc(S.a)+' ♥ '+esc(S.b)+'</p><p class="res-big" style="margin:10px 0">総合ラブラブ度</p><p class="res-score" style="color:var(--pink);text-shadow:3px 3px 0 #000">'+p+'%</p><p class="yel">'+rank+'</p><p class="small" style="margin-top:12px">クリアしたクエスト '+n+' / '+QS.length+'</p></div>'+meter(0)+'<div class="win c"><p class="small" id="sharetxt" style="line-height:1.6">'+esc(txt)+'</p><button class="btn" style="margin-top:12px" data-act="copy" data-t="'+esc(txt)+'">📋 結果をコピー</button></div><button class="btn gold" data-act="hub">クエスト選択へ</button>','night');
+ if(p>=50){hearts(24);fanfare()}}
+
+/* ================= wiring ================= */
+function startQuest(id,flip){var c=byId(id);cur={c:c,flip:!!flip};var f={list:listStart,predict:prStart,ab:abStart,action:acIntro,cards:cdStart,sync:syStart,score:scStart}[c.t];if(c.t==='action')nplay(id);f()}
+var A={
+ start:function(){S.a=($('na').value.trim()||'あなた').slice(0,8);S.b=($('nb').value.trim()||'恋人').slice(0,8);save();if(cleared()>0)hub();else newQuest()},
+ hub:hub,
+ intro:function(d){intro(+d.id)},
+ go:function(d){startQuest(+d.id,false)},
+ random:function(){var l=QS.filter(function(q){return S.love[q.id]==null});if(!l.length)l=QS;intro(l[Math.floor(Math.random()*l.length)].id)},
+ retry:function(){startQuest(cur.c.id,!cur.flip)},
+ ladd:listAdd,lskip:function(){listEnd(false)},
+ lnext:function(){cur.turn=1;cur.items=[];cur.left=cur.c.limit;listPlay()},
+ lfin:listFin,
+ hint:function(d){var h=$('h'+d.i);if(h)h.hidden=!h.hidden},
+ prpredok:prPredOk,prans:prAns,pransok:prAnsOk,prjudge:function(){prJudge()},
+ j:function(d){cur.j[+d.i]=d.v==='1';prJudge(true)},
+ prfin:prFin,
+ abp:function(d){(cur.who===1?cur.c1:cur.c2)[+d.i]=d.v;abPick(true)},
+ abok:function(){if(cur.who===1){cur.who=2;passScreen(cur.R,esc(cur.R)+'の番!<br>'+esc(cur.P)+'には画面を見せずに<br>自分の答えを選んでね','abp2')}else abReveal()},
+ abp2:function(){abPick()},
+ abfin:abFin,
+ account:acCount,acend:acEnd,acres:function(d){acRes(+d.i)},
+ cdnext:cdNext,cdswap:cdSwap,
+ sygo:syGo,syj:function(d){syJudge(d.v==='1')},
+ num:function(d){(cur.stage===1?cur.pv:cur.rv)[+d.i]=+d.v;scPick(true)},
+ scok:function(){if(cur.stage===1){cur.stage=2;passScreen(cur.R,esc(cur.R)+'の番!<br>'+esc(cur.P)+'には画面を見せずに<br>自分の点数を選んでね','scp2')}else scReveal()},
+ scp2:function(){scPick()},
+ scfin:scFin,
+ ending:ending,
+ copy:function(d,t){var s=d.t,ok=function(){t.textContent='✔ コピーしました'},ng=function(){t.textContent='上の文章を長押ししてコピーしてね'};try{navigator.clipboard.writeText(s).then(ok,ng)}catch(e){ng()}},
+ reset:function(){S.love={};S.plays={};S.seen={};save();title()},
+ mute:function(d,t){muted=!muted;t.textContent=muted?'🔇':'🔊'}
+};
+document.addEventListener('click',function(e){var t=e.target.closest('[data-act]');if(!t||t.disabled)return;var f=A[t.getAttribute('data-act')];if(f){beep(740,.06);f(t.dataset,t)}});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing&&e.target&&e.target.id==='lin'){e.preventDefault();listAdd()}});
+
+load();title();
+})();
+</script>
+</body>
+</html>
