@@ -156,7 +156,7 @@ var AB0=[
  {q:'ケンカしたら?',a:'すぐ仲直り',b:'時間を置く'}
 ];
 var QS=[
-{id:1,t:'list',stars:1,title:'相手の好きなところを<br>3つ言え!',time:'制限時間3分(1人ずつ)',rules:['優しい、可愛い、かっこいいは禁止','具体的に伝えよ'],limit:180,n:3,ban:BAN1,minLen:6,ph:'{to}の好きなところ(具体的に)',bg:'day'},
+{id:1,t:'list',stars:1,title:'相手の好きなところを<br>3つ言え!',time:'制限時間3分(1人ずつ)',rules:['優しい、可愛い、かっこいいは禁止','具体的に伝えよ'],limit:180,n:3,ban:BAN1,minLen:6,ph:'{to}の好きなところ(具体的に)',bg:'day',twists:['自由に','見た目・仕草から','性格・内面から','2人でいる時の場面から','最近のできごとから','出会った頃を思い出して']},
 {id:2,t:'predict',stars:2,title:'恋人の答えを<br>予想せよ',time:'3問勝負',rules:['予想する側が答えを書く','もう片方が本当の答えを書く','ヒントもアリだ!'],n:3,ph:'相手の答えを予想',pool:[
  {q:'今からコンビニに行くなら<br>相手が選ぶのは?',h:'いつも買ってるものを思い出して'},
  {q:'明日、急に1日休みになったら?',h:'休みの日の過ごし方を思い出して'},
@@ -166,9 +166,9 @@ var QS=[
  {q:'相手が朝いちばんにすることは?',h:'目覚めてから5分以内の行動'},
  {q:'デートで相手が行きたい場所は?',h:'前に「行きたい」と言ってた場所'}]},
 {id:3,t:'ab',stars:2,title:'どっちが正解?<br>答えを一致させろ',time:'3問勝負',rules:['相手に見えないようにA/Bを選ぶ','せーので答え合わせ!'],n:3,pool:AB0},
-{id:4,t:'action',stars:1,title:'30秒間<br>見つめ合え!',time:'30秒',rules:['向かい合って目を見つめる','先に笑ったら負け'],sec:30,instr:'目をそらさず見つめ合え!<br>笑ったら負け!',stopLabel:'笑っちゃった!',opts:[['2人とも耐えた!',30],['同時に爆笑(息ぴったり)',20],['どっちかが笑った',15]]},
-{id:5,t:'list',stars:1,title:'「ありがとう」を<br>具体的に3つ',time:'制限時間3分(1人ずつ)',rules:['してもらって嬉しかったことを言う','「いつも」「全部」は禁止','いつ・どこでを入れよう'],limit:180,n:3,ban:['いつも','全部','ぜんぶ','色々','いろいろ','とにかく'],minLen:8,ph:'{to}にしてもらって嬉しかったこと',bg:'day'},
-{id:6,t:'action',stars:1,title:'ハグで<br>ラブチャージ!',time:'20秒',rules:['20秒間ぎゅーっとハグ','今日いちばん良かったことを耳元で'],sec:20,instr:'ぎゅーっと20秒ハグ!<br>今日いちばん良かったことを<br>耳元でささやこう',stopLabel:'もう終わる',opts:[['充電完了!',30],['もうちょっと足りない…',20]]},
+{id:4,t:'action',stars:1,title:'30秒間<br>見つめ合え!',time:'30秒',rules:['向かい合って目を見つめる','先に笑ったら負け'],sec:30,instr:'目をそらさず見つめ合え!<br>今回は「{twist}」<br>笑ったら負け!',twists:['ふつうに','変顔をしながら','おでこをくっつけて','両手をつないで','小声で名前を呼び合いながら'],stopLabel:'笑っちゃった!',opts:[['2人とも耐えた!',30],['同時に爆笑(息ぴったり)',20],['どっちかが笑った',15]]},
+{id:5,t:'list',stars:1,title:'「ありがとう」を<br>具体的に3つ',time:'制限時間3分(1人ずつ)',rules:['してもらって嬉しかったことを言う','「いつも」「全部」は禁止','いつ・どこでを入れよう'],limit:180,n:3,ban:['いつも','全部','ぜんぶ','色々','いろいろ','とにかく'],minLen:8,ph:'{to}にしてもらって嬉しかったこと',bg:'day',twists:['自由に','最近1週間のことで','デートの日のことで','ふだんの生活の中で','LINEや電話の場面で','落ち込んでいた時のことで']},
+{id:6,t:'action',stars:1,title:'ハグで<br>ラブチャージ!',time:'20秒',rules:['20秒間ぎゅーっとハグ','今日いちばん良かったことを耳元で'],sec:20,instr:'ぎゅーっと20秒ハグ!<br>今回は「{twist}」',twists:['今日いちばん良かったことを耳元でささやく','背中をポンポンしながら','ゆっくり深呼吸しながら','「大好き」を3回ささやく','今日の感謝を耳元で伝える'],stopLabel:'もう終わる',opts:[['充電完了!',30],['もうちょっと足りない…',20]]},
 {id:7,t:'cards',stars:2,title:'思い出トーク<br>カードを引け!',time:'カード3枚',rules:['カードの質問に2人とも答える','聞く側は最後までうなずく'],n:3,rule:'2人とも答えよう!',pool:['初めて会った日の<br>第一印象は?','初デートで<br>覚えていることは?','付き合う前、<br>相手のどこが気になった?','今までで一番笑った<br>思い出は?','一緒に行ってよかった場所は?','「好き」と思った<br>瞬間はいつ?','最近うれしかったことは?']},
 {id:8,t:'predict',stars:2,title:'好みを<br>予想せよ!(食べ物編)',time:'3問勝負',rules:['予想する側が答えを書く','もう片方が本当の答えを書く'],n:3,ph:'相手の答えを予想',pool:[
  {q:'相手の好きな<br>ラーメンの味は?',h:'外食で一番多く選ぶのは?'},
@@ -184,9 +184,9 @@ var QS=[
  {q:'写真は?',a:'撮りまくる',b:'思い出は心に'},
  {q:'旅行の計画は?',a:'分刻みで計画',b:'ノープラン'},
  {q:'デートのご飯は?',a:'おしゃれカフェ',b:'ガッツリ定食'}]},
-{id:10,t:'action',stars:2,title:'手をつないで<br>3分間',time:'3分',rules:['3分間手をはなさない','今日いちばん笑った話をする'],sec:180,instr:'手をつないだまま3分間<br>今日いちばん笑ったことを<br>話そう',stopLabel:'終了!',opts:[['最後まで手をつなげた!',30],['途中ではなれた…',15]]},
-{id:11,t:'list',stars:2,title:'2人の思い出を<br>3つ語れ!',time:'制限時間3分(1人ずつ)',rules:['「楽しかった」は禁止','場所や出来事をくわしく'],limit:180,n:3,ban:['楽しかった','たのしかった','楽しい','たのしい','よかった'],minLen:8,ph:'{to}との思い出(場所・出来事)',bg:'day'},
-{id:12,t:'action',stars:2,title:'90秒で<br>ベスト2ショット!',time:'90秒',rules:['変顔でもキメ顔でもOK','ベストな1枚を選ぶ'],sec:90,instr:'90秒以内に<br>2人で最高の1枚を撮れ!',stopLabel:'撮れた!',opts:[['最高の1枚が撮れた!',30],['時間ギリギリ…でも撮れた',20],['撮れなかった…',10]]},
+{id:10,t:'action',stars:2,title:'手をつないで<br>3分間',time:'3分',rules:['3分間手をはなさない','今日いちばん笑った話をする'],sec:180,instr:'手をつないだまま3分間<br>「{twist}」を話そう',twists:['今日いちばん笑ったこと','今年のベスト思い出','来年やりたいこと','最近ハマっていること','初めてのデートの話'],stopLabel:'終了!',opts:[['最後まで手をつなげた!',30],['途中ではなれた…',15]]},
+{id:11,t:'list',stars:2,title:'2人の思い出を<br>3つ語れ!',time:'制限時間3分(1人ずつ)',rules:['「楽しかった」は禁止','場所や出来事をくわしく'],limit:180,n:3,ban:['楽しかった','たのしかった','楽しい','たのしい','よかった'],minLen:8,ph:'{to}との思い出(場所・出来事)',bg:'day',twists:['自由に','出会った頃の思い出','初デートの思い出','旅行・お出かけの思い出','家で過ごした日の思い出','おいしいものを食べた思い出']},
+{id:12,t:'action',stars:2,title:'90秒で<br>ベスト2ショット!',time:'90秒',rules:['変顔でもキメ顔でもOK','ベストな1枚を選ぶ'],sec:90,instr:'90秒以内に<br>「{twist}」で<br>最高の1枚を撮れ!',twists:['変顔','キメ顔','ジャンプ写真','ものまね','後ろ姿ショット'],stopLabel:'撮れた!',opts:[['最高の1枚が撮れた!',30],['時間ギリギリ…でも撮れた',20],['撮れなかった…',10]]},
 {id:13,t:'sync',stars:3,title:'せーの!<br>同じ言葉を言え!',time:'3ラウンド',rules:['お題に合う言葉を1つ考える','カウントダウン後に同時に言う','一致したら成功!'],n:3,pool:['色','動物','果物','食べ物','数字(1〜10)','季節','乗り物','花','都道府県']},
 {id:14,t:'score',stars:3,title:'相手の○○度を<br>0〜10で当てろ',time:'3問勝負',rules:['予想する側が相手の点数を予想','答える側は自分の点数を選ぶ','ぴったりなら満点!'],n:3,pool:[
  {q:'辛い物の得意度',lo:'0=ムリ',hi:'10=激辛OK'},
@@ -212,7 +212,7 @@ var QS=[
  {q:'生まれ変わっても?',a:'また出会いたい',b:'違う人生もアリ'},
  {q:'無人島に持っていくなら?',a:'食料',b:'スマホ'}]},
 {id:17,t:'cards',stars:3,title:'本音のカード<br>ちょっと深く話そう',time:'カード3枚',rules:['カードの質問に正直に答える','否定せず、まず最後まで聞く'],n:3,rule:'本音で答えよう。聞く側は否定しない!',pool:['相手に言えてない<br>感謝は?','最近ちょっと<br>寂しかったことは?','5年後、どんな2人でいたい?','2人でやってみたいことは?','相手といて一番<br>安心する瞬間は?','自分の弱さを<br>1つ教えて','相手にもっとしてほしいことは?']},
-{id:18,t:'list',stars:4,title:'まだ伝えてない<br>好きなところを言え!',time:'制限時間2分(1人ずつ)',rules:['今まで言ったことがないところ','「全部」「いつも」「優しい」などは禁止','具体的さがカギ!'],limit:120,n:3,ban:BAN1.concat(['全部','ぜんぶ','いつも','すべて','いい人']),minLen:8,ph:'{to}に まだ言ってない好きなところ',bg:'day'},
+{id:18,t:'list',stars:4,title:'まだ伝えてない<br>好きなところを言え!',time:'制限時間2分(1人ずつ)',rules:['今まで言ったことがないところ','「全部」「いつも」「優しい」などは禁止','具体的さがカギ!'],limit:120,n:3,ban:BAN1.concat(['全部','ぜんぶ','いつも','すべて','いい人']),minLen:8,ph:'{to}に まだ言ってない好きなところ',bg:'day',twists:['自由に','見た目で','仕草やクセで','考え方で','2人きりの時で','ふとした瞬間で']},
 {id:19,t:'sync',stars:4,title:'せーの!<br>心を合わせろ(上級)',time:'5ラウンド',rules:['お題が細かいぞ','カウントダウン後に同時に言う','3つ以上で合格!'],n:5,pool:['好きな果物','寿司ネタ','コンビニおにぎりの具','ファミレスで頼むメニュー','カレーのトッピング','動物園で見たい動物','好きなお菓子','朝ごはんの定番','ジュースの味','ラーメンの味','好きなコンビニ','好きな鍋']},
 {id:20,t:'predict',stars:5,boss:true,title:'ラスボス<br>本音をぶつけろ!',time:'5問勝負',rules:['5問すべて予想','本音で書いてぶつかれ!','全問一致でラスボス撃破'],n:5,ph:'相手の本音を予想',pool:[
  {q:'相手が今いちばん<br>気にしていることは?',h:'最近ため息をついた時のことを思い出して'},
@@ -241,7 +241,7 @@ function hub(){var n=cleared(),all=n===QS.length,html=meter()+'<p class="c small
  for(var s=1;s<=5;s++){var l=QS.filter(function(q){return q.stars===s});if(l.length)html+='<p class="sec">難しさ '+stars(s)+'</p>'+l.map(card).join('')}
  if(n>0)html+='<button class="btn '+(all?'gold big':'')+'" data-act="ending">'+(all?'🏆 エンディングへ':'今の結果を見る')+'</button>';
  show(html,'night')}
-function resultScreen(o){var c=cur.c;show('<div class="win c"><p class="small">'+tagOf(c)+'</p>'+(o.head?'<p class="res-big" style="margin-top:8px">'+o.head+'</p>':'')+(o.score?'<p class="res-score">'+o.score+'</p>':'')+(o.body||'')+'<p class="yel" style="margin-top:14px">ラブラブ度 +'+o.pts+'pt</p></div>'+meter(o.old)+'<button class="btn" data-act="retry">🔁 もう一度(お題を変えて)</button><button class="btn gold" data-act="hub">クエスト選択へ</button>','night');
+function resultScreen(o){var c=cur.c;show('<div class="win c"><p class="small">'+tagOf(c)+'</p>'+(o.head?'<p class="res-big" style="margin-top:8px">'+o.head+'</p>':'')+(o.score?'<p class="res-score">'+o.score+'</p>':'')+(o.body||'')+'<p class="yel" style="margin-top:14px">ラブラブ度 +'+o.pts+'pt</p></div>'+meter(o.old)+'<button class="btn" data-act="retry">🔁 もう一度('+(c.t==='list'||c.t==='action'?'ルール':'お題')+'を変えて)</button><button class="btn gold" data-act="hub">クエスト選択へ</button>','night');
  if(o.good){hearts(20);fanfare()}else beep(520,.2)}
 function finish(id,pts,o){o.pts=pts;o.old=setLove(id,pts);resultScreen(o)}
 function ratioMsg(r,perfect,good,some,zero){return r>=1?perfect:r>=.6?good:r>0?some:zero}
@@ -251,7 +251,7 @@ function readIn(){return Array.prototype.map.call(document.querySelectorAll('.in
 function norm(s){return s.toLowerCase().replace(/\s+/g,'').replace(/[ァ-ヶ]/g,function(ch){return String.fromCharCode(ch.charCodeAt(0)-0x60)})}
 function listStart(){cur.turn=0;cur.items=[];cur.left=cur.c.limit;cur.res=[];listPlay()}
 function listPlay(){var c=cur.c,from=cur.turn===0?S.a:S.b,to=cur.turn===0?S.b:S.a;
- show('<div class="win c"><p class="small">'+esc(from)+' ➜ '+esc(to)+'</p><div class="timer" id="tm">'+fmt(cur.left)+'</div><p class="small warn">⚠ '+(c.ban.length?'禁止ワードに注意!':'')+'</p></div>'+
+ show('<div class="win c"><p class="small">'+esc(from)+' ➜ '+esc(to)+'</p><div class="timer" id="tm">'+fmt(cur.left)+'</div><p class="small warn">⚠ 禁止ワードに注意!</p>'+(cur.twist?'<p style="margin-top:8px;color:var(--yellow)">今回のテーマ: '+esc(cur.twist)+'</p>':'')+'</div>'+
  '<div class="win"><p class="small c" style="margin-bottom:8px">'+esc(c.ph.replace('{to}',to))+' × '+c.n+'</p><ul class="slots" id="slots">'+Array(c.n+1).join('<li>？？？</li>')+'</ul><input id="lin" placeholder="'+esc(c.ph.replace('{to}',to))+'" maxlength="40" autocomplete="off"><div class="msg" id="msg">声に出して伝えながら入力してね</div><button class="btn" data-act="ladd">♥ 伝える!</button></div><button class="btn ghost" data-act="lskip">あきらめる</button>','dungeon');
  timer=setInterval(function(){cur.left--;var el=$('tm');if(el){el.textContent=fmt(cur.left);if(cur.left<=30)el.className='timer hurry'}if(cur.left<=0)listEnd(false)},1000)}
 function listAdd(){var c=cur.c,inp=$('lin');if(!inp)return;var v=inp.value.trim(),msg=$('msg');if(!v){msg.textContent='入力してね';return}
@@ -291,9 +291,9 @@ function abFin(){var c=cur.c,k=cur.hit,r=k/c.n;var m=ratioMsg(r,['相性最高!'
  finish(c.id,Math.round(PER*k/c.n),{head:m[0],score:k+' / '+c.n,body:'<p>'+m[1]+'</p>',good:r>=1})}
 
 /* ================= action ================= */
-function acIntro(){var c=cur.c;show('<div class="win c"><p class="small">'+tagOf(c)+'</p><div class="heart-bubble" style="font-size:22px">'+c.instr+'</div><p class="small">制限時間 '+fmt(c.sec)+'</p></div><button class="btn big" data-act="account">準備OK!スタート ▶</button>','dungeon')}
+function acIntro(){var c=cur.c;show('<div class="win c"><p class="small">'+tagOf(c)+'</p><div class="heart-bubble" style="font-size:22px">'+instrOf()+'</div><p class="small">制限時間 '+fmt(c.sec)+'</p></div><button class="btn big" data-act="account">準備OK!スタート ▶</button>','dungeon')}
 function acCount(){var k=3;show('<div class="win c"><p class="small">いくよ…</p><div class="cd" id="cd">3</div></div>','dungeon');beep(500,.12);timer=setInterval(function(){k--;var el=$('cd');if(k>0){if(el)el.textContent=k;beep(500,.12)}else{stopTimer();beep(900,.3);acRun()}},1000)}
-function acRun(){var c=cur.c;cur.left=c.sec;show('<div class="win c"><p class="small">'+tagOf(c)+'</p><div class="timer" id="tm">'+fmt(cur.left)+'</div><p style="font-size:20px;line-height:1.6;margin-top:8px">'+c.instr+'</p></div><button class="btn" data-act="acend">'+esc(c.stopLabel)+'</button>','dungeon');
+function acRun(){var c=cur.c;cur.left=c.sec;show('<div class="win c"><p class="small">'+tagOf(c)+'</p><div class="timer" id="tm">'+fmt(cur.left)+'</div><p style="font-size:20px;line-height:1.6;margin-top:8px">'+instrOf()+'</p></div><button class="btn" data-act="acend">'+esc(c.stopLabel)+'</button>','dungeon');
  timer=setInterval(function(){cur.left--;var el=$('tm');if(el){el.textContent=fmt(cur.left);if(cur.left<=5)el.className='timer hurry'}if(cur.left<=0){acEnd()}},1000)}
 function acEnd(){stopTimer();beep(700,.3);show('<div class="win c"><h2>終了!</h2><p style="margin-top:10px">結果はどうだった?</p></div>'+cur.c.opts.map(function(o,i){return '<button class="btn" data-act="acres" data-i="'+i+'">'+o[0]+'</button>'}).join(''),'dungeon')}
 function acRes(i){var o=cur.c.opts[i];finish(cur.c.id,o[1],{head:o[1]>=PER?'ミッションクリア!':'おしい!',score:'+'+o[1]+'pt',body:'<p>'+esc(o[0])+'</p>',good:o[1]>=PER})}
@@ -331,7 +331,8 @@ function ending(){var p=pct(),n=cleared(),rank=p>=80?'ベストカップル':p>=
  if(p>=50){hearts(24);fanfare()}}
 
 /* ================= wiring ================= */
-function startQuest(id,flip){var c=byId(id);cur={c:c,flip:!!flip};var f={list:listStart,predict:prStart,ab:abStart,action:acIntro,cards:cdStart,sync:syStart,score:scStart}[c.t];if(c.t==='action')nplay(id);f()}
+function startQuest(id,flip){var c=byId(id);cur={c:c,flip:!!flip};var f={list:listStart,predict:prStart,ab:abStart,action:acIntro,cards:cdStart,sync:syStart,score:scStart}[c.t];if(c.t==='action'||c.t==='list'){cur.n=nplay(id);cur.twist=c.twists?choose(id,c.twists,1,cur.n)[0]:null}f()}
+function instrOf(){return cur.c.instr.replace('{twist}',cur.twist||'')}
 var A={
  start:function(){S.a=($('na').value.trim()||'あなた').slice(0,8);S.b=($('nb').value.trim()||'恋人').slice(0,8);save();if(cleared()>0)hub();else newQuest()},
  hub:hub,
